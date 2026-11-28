@@ -34,6 +34,11 @@ export default function MentorshipPage() {
                   Оформить менторство <ArrowUpRight size={18} />
                 </a>
                 <p className="site-microcopy">
+                  <a href="/mentorship/cabinet/" className="site-text-link">
+                    Уже участвуешь? Войти в кабинет
+                  </a>
+                </p>
+                <p className="site-microcopy">
                   Заявка, условия возврата и выбор способа оплаты.
                 </p>
               </div>

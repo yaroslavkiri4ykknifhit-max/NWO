@@ -741,7 +741,11 @@ function doPost(e) {
         result = mcReceipt(p);
         break;
       default:
-        result = { valid: false, message: "Неизвестное действие." };
+        result =
+          String(p.action || "").indexOf("booking_") === 0 &&
+          typeof mbDispatch === "function"
+            ? mbDispatch(p)
+            : { valid: false, message: "Неизвестное действие." };
     }
     return mcJson(result);
   } catch (error) {
