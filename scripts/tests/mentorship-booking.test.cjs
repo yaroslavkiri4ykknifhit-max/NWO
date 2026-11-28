@@ -352,6 +352,43 @@ test("bulk intervals reject overlap, remain idempotent, and occupied slots canno
     false,
   );
 });
+test("evening windows include midnight and later calls on the next Minsk date", () => {
+  const e = env();
+  const p = {requestId: crypto.randomUUID(), date: e.date(2), from: "21:00", to: "00:00", duration: 60, gap: 0};
+  assert.equal(e.call("booking_admin_create_slots", p).created, 3);
+  const slots = e.call("booking_admin_state").slots;
+  assert.equal(slots[0].start, `${e.date(2)}T18:00:00.000Z`);
+  assert.equal(slots[2].end, `${e.date(2)}T21:00:00.000Z`);
+  const late = {...p, requestId: crypto.randomUUID(), date: e.date(3), from: "23:30", to: "01:30", duration: 45, gap: 15};
+  assert.equal(e.call("booking_admin_create_slots", late).created, 2);
+  const result = e.call("booking_admin_state").slots;
+  assert.equal(e.c.Utilities.formatDate(new Date(result[4].start), "Europe/Minsk", "yyyy-MM-dd HH:mm"), `${e.date(4)} 00:30`);
+});
+test("inclusive date ranges repeat the window, deduplicate retries and write nothing on a later-day conflict", () => {
+  const e = env();
+  const p = {requestId: crypto.randomUUID(), date: e.date(2), toDate: e.date(4), from: "21:00", to: "00:00", duration: 60, gap: 0};
+  assert.equal(e.call("booking_admin_create_slots", p).created, 9);
+  assert.equal(e.call("booking_admin_create_slots", p).created, 0);
+  const slots = e.call("booking_admin_state").slots;
+  assert.equal(slots.length, 9);
+  assert.equal(slots[8].end, `${e.date(4)}T21:00:00.000Z`);
+  const conflict = {...p, requestId: crypto.randomUUID(), date: e.date(1), toDate: e.date(2)};
+  assert.equal(e.call("booking_admin_create_slots", conflict).code, "conflict");
+  assert.equal(e.call("booking_admin_state").slots.length, 9);
+});
+test("range and window limits reject bad dates, reverse periods and excessive batches before writing", () => {
+  const e = env();
+  const p = {requestId: crypto.randomUUID(), date: e.date(2), toDate: e.date(3), from: "21:00", to: "00:00", duration: 60, gap: 0};
+  for (const changes of [
+    {toDate: e.date(1)}, {toDate: e.date(33)}, {toDate: "2027-02-30"},
+    {to: "21:00"}, {from: "01:00", to: "00:00"}, {from: "25:00"},
+    {toDate: e.date(32), from: "09:00", to: "21:00", duration: 15},
+  ]) {
+    const r = e.call("booking_admin_create_slots", {...p, ...changes, requestId: crypto.randomUUID()});
+    assert.equal(r.valid, false, JSON.stringify(changes));
+    assert.equal(e.call("booking_admin_state").slots.length, 0);
+  }
+});
 test("expired/revoked members lose sessions; invalid calendar dates are rejected", () => {
   const e = env(),
     a = e.member();

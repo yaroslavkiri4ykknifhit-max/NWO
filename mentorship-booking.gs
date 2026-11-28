@@ -148,18 +148,26 @@ function mbCancel(p,actor) {
 function mbCreateSlots(p) {
   return mcLock(function(){
     mbAuth(p.token,true);mbRequestId(p);
-    var date=String(p.date||''),from=String(p.from||''),to=String(p.to||'');
-    mbRequire(/^\d{4}-\d{2}-\d{2}$/.test(date)&&/^\d{2}:\d{2}$/.test(from)&&/^\d{2}:\d{2}$/.test(to),'Выбери дату и время.');
-    var start=Date.parse(date+'T'+from+':00+03:00'),end=Date.parse(date+'T'+to+':00+03:00');
-    mbRequire(Number.isFinite(start)&&Number.isFinite(end)&&Utilities.formatDate(new Date(start),MB_TZ,'yyyy-MM-dd HH:mm')===date+' '+from&&Utilities.formatDate(new Date(end),MB_TZ,'yyyy-MM-dd HH:mm')===date+' '+to,'Проверь дату и время.');
-    mbRequire(start>Date.now()+15*60000&&start<Date.now()+365*86400000&&end>start&&end-start<=16*3600000,'Начало — минимум через 15 минут; конец — позже начала в тот же день.');
+    var date=String(p.date||''),toDate=String(p.toDate||date),from=String(p.from||''),to=String(p.to||'');
+    mbRequire(/^\d{4}-\d{2}-\d{2}$/.test(date)&&/^\d{4}-\d{2}-\d{2}$/.test(toDate)&&/^\d{2}:\d{2}$/.test(from)&&/^\d{2}:\d{2}$/.test(to),'Выбери даты и время.');
+    var start=Date.parse(date+'T'+from+':00+03:00'),end=Date.parse(date+'T'+to+':00+03:00'),last=Date.parse(toDate+'T'+from+':00+03:00');
+    mbRequire(Number.isFinite(start)&&Number.isFinite(end)&&Number.isFinite(last)&&Utilities.formatDate(new Date(start),MB_TZ,'yyyy-MM-dd HH:mm')===date+' '+from&&Utilities.formatDate(new Date(end),MB_TZ,'yyyy-MM-dd HH:mm')===date+' '+to&&Utilities.formatDate(new Date(last),MB_TZ,'yyyy-MM-dd HH:mm')===toDate+' '+from,'Проверь даты и время.');
+    var days=(last-start)/86400000+1;
+    mbRequire(Number.isInteger(days)&&days>=1&&days<=31,'Выбери период от 1 до 31 дня включительно.');
+    if(end<start)end+=86400000;
+    mbRequire(start>Date.now()+15*60000&&last<Date.now()+365*86400000&&end>start&&end-start<=16*3600000,'Начало — минимум через 15 минут; окно — до 16 часов. Для полуночи укажи 00:00.');
     var duration=Number(p.duration),gap=Number(p.gap||0);
     mbRequire([15,30,45,60,90,120].indexOf(duration)!==-1&&[0,5,10,15,30,60].indexOf(gap)!==-1,'Проверь длительность и перерыв.');
+    var perDay=Math.floor(((end-start)/60000+gap)/(duration+gap));
+    mbRequire(perDay>0,'В выбранный интервал не помещается созвон.');
+    mbRequire(perDay*days<=512,'Слишком много интервалов. Сократи период или увеличь длительность.');
     var link=mbLink(p.meetingUrl),old=mbRead('slots').map(function(r){return r.value;}),booked=mbActive(mbRead('bookings').map(function(r){return r.value;}));
     if(old.some(function(s){return s.requestId===p.requestId;}))return {valid:true,created:0};
     var windows=[];
-    for(var time=start;time+duration*60000<=end;time+=(duration+gap)*60000) windows.push({id:Utilities.getUuid(),start:new Date(time).toISOString(),end:new Date(time+duration*60000).toISOString(),open:true,meetingUrl:link,requestId:p.requestId});
-    mbRequire(windows.length>0&&windows.length<=32,'В выбранный интервал не помещается созвон.');
+    for(var day=0;day<days;day++) {
+      var offset=day*86400000;
+      for(var time=start+offset;time+duration*60000<=end+offset;time+=(duration+gap)*60000) windows.push({id:Utilities.getUuid(),start:new Date(time).toISOString(),end:new Date(time+duration*60000).toISOString(),open:true,meetingUrl:link,requestId:p.requestId});
+    }
     var live=old.filter(function(s){return s.open||booked.some(function(b){return b.slotId===s.id;});});
     mbRequire(!windows.some(function(w){return live.some(function(s){return w.start<s.end&&w.end>s.start;});}),'Этот интервал пересекается с существующим временем. Закрой свободные интервалы или выбери другое время.','conflict');
     mbRequire(old.filter(function(s){return s.open&&Date.parse(s.end)>Date.now();}).length+windows.length<=1000,'Слишком много открытых интервалов. Закрой лишние.');
@@ -260,7 +268,14 @@ function testMentorshipWorkspace() {
     var changed=mbState(actorA);check(changed.booking.id===current.id&&changed.booking.slotId===slots[1].id&&changed.slots[0].state==='free','atomic move');
     mbCancel({token:loginA.token,bookingId:current.id,version:changed.booking.version,requestId:Utilities.getUuid()},actorA);check(mbState(actorA).booking===null,'cancel');
     mbRotate({token:token,memberId:a.member.id});var revoked=false;try{mbAuth(loginA.token,false);}catch(e){revoked=e.mbCode==='auth';}check(revoked,'session revoked');
-    console.log('PASS: real Sheets storage, signed sessions, code login, booking, duplicate protection, occupied slot protection, privacy, atomic reschedule, cancellation, code revocation. No production slots or participants created.');
+    var firstNight=Utilities.formatDate(new Date(Date.now()+2*86400000),MB_TZ,'yyyy-MM-dd'),lastNight=Utilities.formatDate(new Date(Date.now()+4*86400000),MB_TZ,'yyyy-MM-dd');
+    var nightRequest={token:token,requestId:Utilities.getUuid(),date:firstNight,toDate:lastNight,from:'21:00',to:'00:00',duration:60,gap:0};
+    check(mbCreateSlots(nightRequest).created===9,'three inclusive nights ending at midnight');
+    check(mbCreateSlots(nightRequest).created===0,'range retry deduplication');
+    var beforeConflict=mbRead('slots').length,conflict=false;
+    try{mbCreateSlots({token:token,requestId:Utilities.getUuid(),date:tomorrow,toDate:firstNight,from:'21:00',to:'00:00',duration:60,gap:0});}catch(e){conflict=e.mbCode==='conflict';}
+    check(conflict&&mbRead('slots').length===beforeConflict,'later-day conflict creates no partial range');
+    console.log('PASS: real Sheets storage, signed sessions, code login, booking, duplicate protection, occupied slot protection, privacy, atomic reschedule, cancellation, code revocation. Date ranges and midnight windows passed. No production slots or participants created.');
   } finally {
     MB_SHEETS=original;created.forEach(function(sheet){book.deleteSheet(sheet);});
   }

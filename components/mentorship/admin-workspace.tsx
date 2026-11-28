@@ -60,6 +60,8 @@ export function AdminWorkspace() {
     [tab, setTab] = useState<"schedule" | "members">("schedule"),
     [modal, setModal] = useState<Modal>(null),
     [date, setDate] = useState(""),
+    [slotDate, setSlotDate] = useState(""),
+    [slotEndDate, setSlotEndDate] = useState(""),
     [challenge, setChallenge] = useState(""),
     [otp, setOtp] = useState(""),
     [issued, setIssued] = useState<{ code: string; member: Member } | null>(
@@ -134,6 +136,11 @@ export function AdminWorkspace() {
     };
   }, [token, refresh]);
   function open(next: Modal) {
+    if (next?.type === "slots" && !slotDate) {
+      const tomorrow = dayKey(new Date(Date.now() + 86400000).toISOString());
+      setSlotDate(tomorrow);
+      setSlotEndDate(tomorrow);
+    }
     setModal(next);
     requestId.current = crypto.randomUUID();
     setError("");
@@ -230,17 +237,23 @@ export function AdminWorkspace() {
   const filteredMembers = (data?.members || []).filter((m) =>
     `${m.name} ${m.telegram}`.toLowerCase().includes(search.toLowerCase()),
   );
-  const previewCount = (() => {
+  const overnight = Boolean(from && to && to < from);
+  const preview = (() => {
     const [fh, fm] = from.split(":").map(Number),
       [th, tm] = to.split(":").map(Number);
-    return Math.max(
-      0,
-      Math.floor(
-        (th * 60 + tm - (fh * 60 + fm) + Number(gap)) /
-          (Number(duration) + Number(gap)),
-      ),
-    );
+    const days = Math.round((Date.parse(slotEndDate) - Date.parse(slotDate)) / 86400000) + 1;
+    const minutes = th * 60 + tm - (fh * 60 + fm) + (overnight ? 1440 : 0);
+    const perDay = Math.max(0, Math.floor((minutes + Number(gap)) / (Number(duration) + Number(gap))));
+    const count = days * perDay;
+    const error = !Number.isFinite(days) || days < 1 ? "Выбери начало и конец периода."
+      : days > 31 ? "За один раз можно открыть до 31 дня."
+      : !Number.isFinite(minutes) || minutes <= 0 || minutes > 960 ? "Выбери окно от 1 минуты до 16 часов. Для полуночи укажи 00:00."
+      : perDay < 1 ? "В это окно не помещается созвон выбранной длительности."
+      : count > 512 ? "Слишком много интервалов. Сократи период или увеличь длительность."
+      : "";
+    return { count: error ? 0 : count, days, perDay, error };
   })();
+  const previewCount = preview.count;
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -704,7 +717,8 @@ export function AdminWorkspace() {
               void mutate(
                 "booking_admin_create_slots",
                 {
-                  date: f.get("date"),
+                  date: slotDate,
+                  toDate: slotEndDate,
                   from,
                   to,
                   duration: Number(duration),
@@ -716,21 +730,35 @@ export function AdminWorkspace() {
             }}
           >
             <p className="workspace-muted">
-              Выбери день и свободное окно. Участники увидят отдельные
-              интервалы. Время по Минску.
+              Выбери одну дату или период. Это время откроется каждый день,
+              включая последнюю дату. Время по Минску.
             </p>
+            <div className="workspace-two-fields">
             <label>
-              Дата
+              С даты
               <input
                 type="date"
-                name="date"
                 required
                 min={today}
-                defaultValue={dayKey(
-                  new Date(Date.now() + 86400000).toISOString(),
-                )}
+                value={slotDate}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setSlotDate(value);
+                  if (!slotEndDate || value > slotEndDate) setSlotEndDate(value);
+                }}
               />
             </label>
+            <label>
+              По дату включительно
+              <input
+                type="date"
+                required
+                min={slotDate || today}
+                value={slotEndDate}
+                onChange={(e) => setSlotEndDate(e.target.value)}
+              />
+            </label>
+            </div>
             <div className="workspace-two-fields">
               <label>
                 С какого времени
@@ -774,6 +802,11 @@ export function AdminWorkspace() {
                 </select>
               </label>
             </div>
+            <p className="workspace-muted">
+              {overnight
+                ? `Окно ${from}–${to} заканчивается на следующий день.`
+                : "Например, 21:00–00:00 — с девяти вечера до полуночи."}
+            </p>
             <label>
               Ссылка на встречу{" "}
               <span className="workspace-muted">Можно добавить позже</span>
@@ -785,11 +818,12 @@ export function AdminWorkspace() {
               />
             </label>
             <div className="workspace-preview">
-              <strong>Получится созвонов: {previewCount}</strong>
+              <strong>{preview.error || `Получится созвонов: ${previewCount}`}</strong>
               <span>
-                {from}–{to}, по {duration} мин
+                {from}–{to}{overnight ? " следующего дня" : ""}, по {duration} мин
                 {gap !== "0" ? `, перерыв ${gap} мин` : ""}
               </span>
+              {!preview.error && <span>{preview.days} дн. × {preview.perDay} интервалов в день</span>}
             </div>
             <WorkspaceErrorNotice>{error}</WorkspaceErrorNotice>
             <WorkspaceButton

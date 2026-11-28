@@ -16,7 +16,7 @@ Use the **existing NWO mentorship Apps Script project owned by yaroslav.paraonov
 
 1. Open the admin page. Request a one-time login code; it goes only to `yaroslav.paraonov@gmail.com`. Six-digit codes expire in ten minutes, allow six attempts and are consumed after successful use. There are per-window and daily request limits.
 2. In **Участники и коды**, add a name, optional Telegram and access end date. Copy the personal code or the prepared message and send it to the participant yourself. Plaintext access codes are shown once, never stored in the database, URLs, frontend source or logs. Reissue a code if lost.
-3. In **Открыть время**, choose a Minsk date, time window, call duration and optional break. An optional HTTPS meeting link can be added now or later. The preview shows how many slots will be created. Overlapping times are rejected.
+3. In **Открыть время**, choose a Minsk date or inclusive date range, daily time window, call duration and optional break. If the end time is earlier than the start time, the window ends on the following day (21:00–00:00 means evening to midnight). A range repeats this window each day, including the final date. Batches are limited to 31 days and 512 slots. An optional HTTPS meeting link can be added now or later. The preview shows how many slots will be created. Overlapping times are rejected.
 4. View booked names, Telegram contacts and call topics in the schedule. Add meeting links, reschedule to free times or cancel a reservation. Tell the participant about an owner-initiated change in Telegram; the cabinet itself updates automatically.
 
 No calendar dates are pre-published on behalf of the owner. Students cannot create availability or see other members' names, topics, contacts or meeting links.
