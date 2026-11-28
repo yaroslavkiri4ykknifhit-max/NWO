@@ -32,6 +32,7 @@ export function SiteHeader() {
     { href: "/mentorship/", label: "Менторство" },
     { href: "/free/", label: "Бесплатный курс" },
     { href: "/premium/#login", label: "Войти в Black" },
+    { href: "/mentorship/cabinet/", label: "Кабинет менторства" },
   ].filter(
     (item, index, items) =>
       items.findIndex((candidate) => candidate.href === item.href) === index,
