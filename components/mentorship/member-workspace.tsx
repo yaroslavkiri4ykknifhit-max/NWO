@@ -290,6 +290,7 @@ export function MemberWorkspace() {
         </div>
         <button
           className="workspace-refresh"
+          aria-label="Обновить расписание"
           onClick={() => void refresh()}
           disabled={refreshing || busy}
         >
