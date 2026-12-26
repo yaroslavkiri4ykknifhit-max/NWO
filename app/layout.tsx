@@ -5,6 +5,7 @@ import "./globals.css";
 import "./editorial.css";
 import "./mentorship-checkout.css";
 import "./mentorship-workspace.css";
+import "./nwo.css";
 
 const manrope = localFont({
   src: [
@@ -20,7 +21,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0a0a0a",
+  themeColor: "#faf9f6",
 };
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | NWO",
   },
   description:
-    "Практическое обучение продажам от New Way Out: бесплатная база, NWO Black за $17 и личное менторство. Первый контакт, ценность, цена и переговоры.",
+    "Практическое обучение продажам от New Way Out: бесплатный курс и личное менторство. Первый контакт, ценность, цена и переговоры.",
   keywords: [
     "НВО обучение продажам",
     "НВО",
@@ -41,7 +42,6 @@ export const metadata: Metadata = {
     "обучение продажам",
     "как стать менеджером по продажам",
     "менторство продажи",
-    "NWO BLACK",
     "продажи B2B",
     "заработок на продажах",
   ],
@@ -120,7 +120,7 @@ export default function RootLayout({
         url: "https://newwayout.online",
         name: "NWO (New Way Out)",
         description:
-          "НВО обучение продажам. Бесплатные курсы, NWO BLACK и менторство.",
+          "НВО обучение продажам. Бесплатный курс и менторство.",
         publisher: {
           "@id": "https://newwayout.online/#organization",
         },

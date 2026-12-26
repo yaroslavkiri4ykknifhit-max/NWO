@@ -11,15 +11,13 @@ export const metadata = pageMetadata(
 export default function BlogIndex() {
   const posts = getAllPosts();
   return (
-    <div className="editorial-site">
+    <div className="editorial-site nw-public">
       <SiteHeader />
       <main id="main-content" className="site-container">
         <section className="journal-hero">
           <span className="site-eyebrow">NWO / Заметки о практике</span>
           <h1>
-            За пределами
-            <br />
-            <em>скрипта.</em>
+            Журнал NWO<em>.</em>
           </h1>
           <p>
             Продажи, переговоры и работа с клиентами. По одной ситуации за раз.

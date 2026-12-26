@@ -5,7 +5,7 @@
 
 :root,
 .dark {
-  color-scheme: dark;
+  color-scheme: light;
   --font-ui: var(--font-manrope), Arial, sans-serif;
   --font-display: var(--font-manrope), Arial, sans-serif;
   --background: #0a0a0a;

@@ -1,8 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { UserProfile } from "@/lib/sheets-api";
-import Link from "next/link";
 
 interface DashboardProps {
   courseName: string;
@@ -11,7 +9,6 @@ interface DashboardProps {
   completedCount: number;
   onStartLearning: () => void;
   user?: UserProfile | null;
-  premiumHref?: string;
 }
 
 export function Dashboard({
@@ -20,7 +17,6 @@ export function Dashboard({
   lessonsCount,
   completedCount,
   onStartLearning,
-  premiumHref,
 }: DashboardProps) {
   const progress = lessonsCount
     ? Math.min(100, Math.round((completedCount / lessonsCount) * 100))
@@ -28,24 +24,18 @@ export function Dashboard({
   return (
     <main className="flex-1 overflow-y-auto">
       <div className="course-welcome">
-        <span className="site-eyebrow">NWO Free / Твой кабинет</span>
-        <h1>
-          {completedCount
-            ? "Продолжим с того, что важно."
-            : "Твой первый шаг уже здесь."}
-        </h1>
+        <span className="site-eyebrow">Бесплатный курс</span>
+        <h1>{courseName}</h1>
         <p>
-          {courseName}. Выбирай урок в оглавлении или начни по порядку. После
-          изучения отмечай урок завершённым — прогресс сохранится в этом
-          браузере.
+          Выбери урок в оглавлении или проходи курс по порядку. Нажми «Завершить
+          урок», чтобы сохранить прогресс в этом браузере.
         </p>
-        <button onClick={onStartLearning} className="site-button">
+        <button onClick={onStartLearning} className="nw-button nw-orange">
           {completedCount >= lessonsCount
             ? "Повторить с начала"
             : completedCount
               ? "Продолжить обучение"
               : "Открыть первый урок"}
-          <ArrowRight size={18} />
         </button>
         <div className="course-progress-grid">
           <section className="course-progress-card">
@@ -62,31 +52,16 @@ export function Dashboard({
               <span style={{ width: `${progress}%` }} />
             </div>
             <p>
-              {completedCount} из {lessonsCount} уроков завершено
+              Пройдено уроков — {completedCount} из {lessonsCount}
             </p>
           </section>
           <section className="course-progress-card">
-            <span>Программа</span>
+            <span>Всего уроков</span>
             <strong>{lessonsCount}</strong>
-            <p>уроков в {modulesCount} тематических блоках</p>
+            <p>Тематических блоков — {modulesCount}</p>
             <p>Свой темп. Без дедлайнов.</p>
           </section>
         </div>
-        {premiumHref && (
-          <section className="course-upgrade">
-            <div>
-              <h2>База — только начало.</h2>
-              <p>
-                В NWO Black — больше материалов о переговорах, цене и работе с
-                сомнениями. Посмотри программу и условия доступа.
-              </p>
-            </div>
-            <Link href={premiumHref} className="site-button">
-              NWO Black · $17
-              <ArrowUpRight size={17} />
-            </Link>
-          </section>
-        )}
       </div>
     </main>
   );

@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import { JsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { getPostBySlug, getPostSlugs } from "@/lib/markdown";
 
@@ -60,7 +60,7 @@ export default async function BlogPost({
   }
 
   return (
-    <div className="editorial-site">
+    <div className="editorial-site nw-public">
       <SiteHeader />
       <main id="main-content">
         <JsonLd
@@ -127,12 +127,10 @@ export default async function BlogPost({
           <div className="site-container">
             <span className="site-eyebrow">От чтения к практике</span>
             <h2>
-              Попробуй
-              <br />
-              <em>в своём диалоге.</em>
+              Бесплатный курс по продажам
             </h2>
             <Link href="/free/" className="site-button">
-              Открыть бесплатный курс <ArrowUpRight size={18} />
+              Открыть курс
             </Link>
           </div>
         </section>

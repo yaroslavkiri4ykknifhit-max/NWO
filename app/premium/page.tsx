@@ -1,6 +1,6 @@
 "use client";
 
-import { ProgramIntro, CourseLoading } from "@/components/program-intro";
+import { CourseLoading } from "@/components/program-intro";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -28,16 +28,6 @@ import {
 type PaidAccessState = "checking" | "login" | "unpaid" | "granted";
 
 export default function PremiumPage() {
-  const [showLogin, setShowLogin] = useState(false);
-
-  useEffect(() => {
-    const syncHash = () => {
-      if (window.location.hash === "#login") setShowLogin(true);
-    };
-    syncHash();
-    window.addEventListener("hashchange", syncHash);
-    return () => window.removeEventListener("hashchange", syncHash);
-  }, []);
   const [savingProgress, setSavingProgress] = useState(false);
   const [progressError, setProgressError] = useState("");
   const [accessState, setAccessState] = useState<PaidAccessState>("checking");
@@ -108,27 +98,12 @@ export default function PremiumPage() {
     setAccessState("login");
   };
 
-  if ((accessState === "checking" || accessState === "login") && !showLogin) {
-    return (
-      <ProgramIntro variant="premium" onStart={() => setShowLogin(true)} />
-    );
-  }
-
   if (accessState === "checking") {
     return <CourseLoading label="Проверяем доступ" />;
   }
 
   if (accessState === "login") {
-    return (
-      <AccessForm
-        onAccessGranted={refreshAccess}
-        onBack={() => {
-          window.history.replaceState(null, "", window.location.pathname);
-          setShowLogin(false);
-        }}
-        variant="premium"
-      />
-    );
+    return <AccessForm onAccessGranted={refreshAccess} variant="premium" />;
   }
 
   if (accessState === "unpaid") {
@@ -154,18 +129,13 @@ export default function PremiumPage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground mb-4">
-            Доступ пока не подключён
+            Нет доступа к курсу
           </h1>
 
           <p className="text-sm text-muted-foreground leading-relaxed font-ui mb-8 max-w-md mx-auto">
-            Email <strong>{displayName}</strong> подтверждён, но членство в
-            закрытом клубе NWO BLACK ещё не активировано. Вы можете продолжать
-            учиться в бесплатной базе или написать Ярославу для подключения
-            доступа.
-          </p>
-
-          <p className="text-sm text-muted-foreground mb-6">
-            Уже оплатил? Напиши Ярославу — он проверит твой доступ.
+            Для <strong>{displayName}</strong> нет активного доступа. Продажа
+            курса закрыта. Если ты уже оплатил курс, напиши Ярославу для
+            проверки.
           </p>
           <div className="space-y-3 max-w-xs mx-auto">
             <a
@@ -174,7 +144,7 @@ export default function PremiumPage() {
               rel="noopener noreferrer"
               className="w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground py-3.5 px-6 font-bold text-xs uppercase tracking-widest hover:bg-secondary transition-colors"
             >
-              <span>Получить доступ ($17)</span>
+              <span>Написать Ярославу</span>
               <ChevronRight className="w-4 h-4" />
             </a>
 

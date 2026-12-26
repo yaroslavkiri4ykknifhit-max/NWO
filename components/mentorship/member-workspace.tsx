@@ -11,7 +11,6 @@ import {
   Clock3,
   Check,
   RefreshCw,
-  LockKeyhole,
   Video,
   CalendarPlus,
 } from "lucide-react";
@@ -231,26 +230,25 @@ export function MemberWorkspace() {
       <WorkspaceShell>
         <div className="workspace-login">
           <div className="workspace-login-copy">
-            <LockKeyhole size={26} />
+            <div className="nw-label">Менторство</div>
             <h1>
-              Менторство.
-              <br />
-              Лично для тебя.
+              Кабинет <br />
+              участника<span>.</span>
             </h1>
             <p>
-              Созвоны, твоя запись и всё необходимое для работы с Ярославом — в
-              одном кабинете.
+              Выбирай удобное время, переноси созвоны и открывай ссылку на
+              встречу с Ярославом.
             </p>
             <a
               href={MENTORSHIP_CONTACT_URL}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Нет кода? Написать Ярославу
+              Запросить код у Ярослава
             </a>
           </div>
           <form onSubmit={login} className="workspace-login-form">
-            <h2>Войти по личному коду</h2>
+            <h2>Вход по коду</h2>
             <p>Код выдаёт Ярослав после подтверждения участия.</p>
             <label>
               Твой код
@@ -286,7 +284,11 @@ export function MemberWorkspace() {
           <h1>
             {data ? `Привет, ${data.user.name.split(" ")[0]}.` : "Твой кабинет"}
           </h1>
-          <p>Начнём с личного разбора. Выбери время, которое подходит тебе.</p>
+          <p>
+            {booking
+              ? "Ближайший созвон уже в расписании."
+              : "Выбери день и время для личного разбора."}
+          </p>
         </div>
         <button
           className="workspace-refresh"
@@ -383,7 +385,7 @@ export function MemberWorkspace() {
                     Перенести
                   </button>
                   <button
-                    className="workspace-text-button"
+                    className="workspace-text-button workspace-danger"
                     onClick={() => {
                       setError("");
                       setCancelOpen(true);
@@ -455,7 +457,13 @@ export function MemberWorkspace() {
                           key={day}
                           className={currentDate === day ? "is-selected" : ""}
                           aria-pressed={currentDate === day}
-                          onClick={() => setDate(day)}
+                          onClick={(event) => {
+                            setDate(day);
+                            event.currentTarget.scrollIntoView({
+                              inline: "nearest",
+                              block: "nearest",
+                            });
+                          }}
                         >
                           <span>
                             {new Intl.DateTimeFormat("ru", {
@@ -471,7 +479,7 @@ export function MemberWorkspace() {
                             })}
                           </strong>
                           <small>
-                            {free ? `${free} свободно` : "Мест нет"}
+                            {free ? `Свободно · ${free}` : "Мест нет"}
                           </small>
                         </button>
                       );

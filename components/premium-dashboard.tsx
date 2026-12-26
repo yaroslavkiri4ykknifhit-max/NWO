@@ -30,21 +30,18 @@ export function PremiumDashboard({
       <div className="course-welcome">
         <span className="site-eyebrow">NWO Black / Личный кабинет</span>
         <h1>
-          {user?.display_name
-            ? `${user.display_name}, ты внутри.`
-            : "Ты внутри NWO Black."}
+          {user?.display_name ? `Привет, ${user.display_name}!` : "Мои уроки"}
         </h1>
         <p>
           {courseName}. Изучай материалы по порядку или выбери блок, который
           нужен сейчас. Отмеченные уроки сохраняются в твоём аккаунте.
         </p>
-        <button onClick={onStartLearning} className="site-button">
+        <button onClick={onStartLearning} className="nw-button nw-orange">
           {completedCount === lessons.length
             ? "Повторить программу"
             : completedCount
               ? "Продолжить обучение"
               : "Начать обучение"}
-          <ArrowRight size={18} />
         </button>
         <div className="course-progress-grid">
           <section className="course-progress-card">
@@ -61,13 +58,13 @@ export function PremiumDashboard({
               <span style={{ width: `${progress}%` }} />
             </div>
             <p>
-              {completedCount} из {lessons.length} уроков завершено
+              Пройдено уроков — {completedCount} из {lessons.length}
             </p>
           </section>
           <section className="course-progress-card">
-            <span>Твоя программа</span>
+            <span>Всего блоков</span>
             <strong>{modules.length}</strong>
-            <p>тематических блоков · {lessons.length} уроков</p>
+            <p>Всего уроков — {lessons.length}</p>
             <p>Доступ активен</p>
           </section>
         </div>

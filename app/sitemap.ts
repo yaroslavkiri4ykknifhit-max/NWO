@@ -7,7 +7,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...[
       "/",
       "/free/",
-      "/premium/",
       "/mentorship/",
       "/mentorship/buy/",
       "/blog/",

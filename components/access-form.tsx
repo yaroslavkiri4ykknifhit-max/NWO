@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef } from "react";
 import {
   ArrowLeft,
-  ShieldCheck,
   HelpCircle,
   Info,
   Mail,
@@ -240,7 +239,7 @@ export function AccessForm({
     <div className="access-surface flex flex-col items-center justify-center p-4 sm:p-6 font-ui text-foreground relative">
       {onBack && (
         <button className="access-back" onClick={onBack}>
-          <ArrowLeft size={14} /> О программе NWO Black
+          <ArrowLeft size={14} /> Назад
         </button>
       )}
       <div className="access-card w-full max-w-md border-2 border-border p-6 sm:p-10 bg-card shadow-sm">
@@ -249,7 +248,7 @@ export function AccessForm({
           <BrandMark />
           <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground block mt-1">
             {isPremium
-              ? "NWO BLACK · Закрытый доступ"
+              ? "Кабинет участника"
               : "Читательский билет · Авторизация"}
           </span>
         </div>
@@ -261,27 +260,13 @@ export function AccessForm({
           <div>
             <div className="text-center mb-6">
               <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground mb-2">
-                {isPremium ? "Вход в NWO BLACK" : "Авторизация в системе"}
+                {isPremium ? "Вход в NWO Black" : "Авторизация в системе"}
               </h1>
               <p className="text-xs text-muted-foreground font-ui leading-relaxed">
                 {isPremium
-                  ? "Введи email, на который активирован доступ. При первом входе после покупки понадобится инвайт-код."
+                  ? "Укажи email, к которому привязан доступ. Для первого входа нужен твой инвайт-код."
                   : "Войдите для сохранения вашего прогресса уроков и синхронизации."}
               </p>
-            </div>
-
-            {/* Security banner */}
-            <div className="border border-border bg-background p-4 mb-6 flex gap-3 items-start">
-              <ShieldCheck className="w-5 h-5 text-foreground shrink-0 mt-0.5" />
-              <div className="text-left">
-                <p className="text-xs font-bold text-foreground uppercase tracking-wider">
-                  Безопасный вход без пароля
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
-                  Используйте Passkey (Face ID, Touch ID) для мгновенного входа
-                  или получите код на вашу почту.
-                </p>
-              </div>
             </div>
 
             {/* Action buttons */}
@@ -313,7 +298,7 @@ export function AccessForm({
                 }`}
               >
                 <Mail className="w-5 h-5 shrink-0" />
-                <span>Получить код на email</span>
+                <span>Войти по email</span>
               </button>
             </div>
 
@@ -330,7 +315,7 @@ export function AccessForm({
             <div className="mt-8 pt-6 border-t border-border flex items-start gap-3 text-left">
               <HelpCircle className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
               <div className="text-[11px] text-muted-foreground leading-normal">
-                Возникли сложности с доступом? Напишите напрямую основателю в
+                Не получается войти? Напиши Ярославу в
                 Telegram:{" "}
                 <a
                   href="https://t.me/c0lddev"
@@ -348,7 +333,7 @@ export function AccessForm({
                 href="/"
                 className="text-xs font-semibold text-muted-foreground hover:text-foreground flex items-center justify-center gap-1 transition-colors"
               >
-                <ArrowLeft size={12} /> Вернуться на главную страницу
+                <ArrowLeft size={12} /> На главную
               </Link>
             </div>
           </div>
@@ -420,7 +405,7 @@ export function AccessForm({
           <div>
             <div className="text-center mb-6">
               <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground mb-2">
-                Введите код
+                Введи код
               </h1>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Мы отправили 6-значный код на{" "}
@@ -526,7 +511,7 @@ export function AccessForm({
                 Привязка инвайт-кода
               </h1>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Введите инвайт-код, чтобы навсегда закрепить доступ за вашим
+                Введи инвайт-код, чтобы навсегда закрепить доступ за твоим
                 email.
               </p>
             </div>
@@ -551,7 +536,7 @@ export function AccessForm({
               <div>
                 <Input
                   type="text"
-                  aria-label="Инвайт-код после покупки"
+                  aria-label="Инвайт-код участника"
                   placeholder="ВВЕДИТЕ ИНВАЙТ-КОД"
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value)}
@@ -591,7 +576,7 @@ export function AccessForm({
             <div className="mt-6 p-3 border border-border bg-background flex gap-2.5 items-start text-left">
               <Info className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-[11px] text-muted-foreground leading-snug">
-                Инвайт-код навсегда закрепляется за вашим email. В будущем для
+                Инвайт-код навсегда закрепляется за твоим email. В будущем для
                 входа достаточно будет Passkey или код на почту.
               </p>
             </div>

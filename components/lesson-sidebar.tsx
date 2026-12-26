@@ -92,7 +92,7 @@ export function LessonSidebar({
       >
         <div className="course-outline-heading">
           <div>
-            <span className="site-eyebrow">Оглавление / {total} уроков</span>
+            <span className="site-eyebrow">Всего уроков — {total}</span>
             <h2>{variant === "premium" ? "NWO Black" : "Бесплатная база"}</h2>
           </div>
           <button

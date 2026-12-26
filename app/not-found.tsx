@@ -1,29 +1,29 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { BrandPlaceholder } from "@/components/brand";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
+
 export default function NotFound() {
   return (
-    <div className="editorial-site">
+    <div className="nw-public">
       <SiteHeader />
-      <main id="main-content" className="site-container not-found-content">
+      <main id="main-content" className="nw-width nw-sub">
         <div>
-          <span className="site-eyebrow">NEW WAY OUT / НОВЫЙ МАРШРУТ</span>
-          <h1>404</h1>
-          <h2>Здесь пока нет страницы.</h2>
-          <p>
-            Вернись на главную или продолжи знакомство с NWO в бесплатном курсе.
-          </p>
-          <div className="site-actions">
-            <Link className="site-button" href="/">
-              На главную <ArrowUpRight size={18} />
+          <div className="nw-label">Ошибка 404</div>
+          <h1>
+            Страница
+            <br />
+            не найдена<span>.</span>
+          </h1>
+          <p>Проверь адрес или выбери, куда перейти.</p>
+          <div className="nw-actions">
+            <Link className="nw-button nw-orange" href="/">
+              На главную
             </Link>
-            <Link className="site-button site-button-outline" href="/free/">
+            <Link className="nw-button nw-outline" href="/free/">
               Бесплатный курс
             </Link>
           </div>
         </div>
-        <BrandPlaceholder variant="story" />
+        <span className="nw-print nw-plane" aria-hidden />
       </main>
       <SiteFooter />
     </div>

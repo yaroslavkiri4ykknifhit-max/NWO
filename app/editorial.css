@@ -1,14 +1,5 @@
-/* NWO / Dark Luxury Editorial. Native scroll, shared tokens, no external fonts. */
+/* Shared page layout. Colours are defined in nwo.css. */
 :root {
-  --paper: #0a0a0a;
-  --ink: #f5f5f0;
-  --surface: #141414;
-  --surface-raised: #1c1c1c;
-  --silver: #bfc3c7;
-  --soft-ink: #a1a1a1;
-  --line: #303030;
-  /* Compatibility for existing learning components. */
-  --orange: var(--silver);
   --red: var(--silver);
   --wine: var(--silver);
   --font-ui: var(--font-manrope), Arial, sans-serif;

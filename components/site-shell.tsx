@@ -1,187 +1,140 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Menu, UserRound, X } from "lucide-react";
 import { TelegramCTA } from "@/components/telegram-cta";
 import { siteConfig } from "@/lib/site-config";
-import { BrandMark, BrandPlaceholder } from "@/components/brand";
 
-export const contactHref = siteConfig.telegramContactUrl;
-const courseNavigation = [
-  { href: "/#formats", label: "Обучение" },
-  { href: "/mentorship/", label: "Менторство" },
-  { href: "/blog/", label: "Журнал" },
+const navigation = [
+  ["/#formats", "Обучение"],
+  ["/mentorship/", "Менторство"],
+  ["/#host", "Об авторе"],
+  ["/blog/", "Журнал"],
+  ["/#faq", "Вопросы"],
+];
+const accounts = [
+  ["/mentorship/cabinet/", "Кабинет менторства"],
+  ["/premium/#login", "Вход для участников Black"],
 ];
 
-export function SiteHeader() {
-  const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-  const isEvent = pathname === "/";
-  const navigation = isEvent
-    ? [
-        { href: "/#program", label: "Подход" },
-        { href: "/#host", label: "Кто ведёт" },
-        { href: "/#formats", label: "Обучение" },
-        { href: "/blog/", label: "Журнал" },
-      ]
-    : [{ href: "/#program", label: "Подход" }, ...courseNavigation];
-  const mobileNavigation = [
-    ...navigation,
-    { href: "/mentorship/", label: "Менторство" },
-    { href: "/free/", label: "Бесплатный курс" },
-    { href: "/premium/#login", label: "Войти в Black" },
-    { href: "/mentorship/cabinet/", label: "Кабинет менторства" },
-  ].filter(
-    (item, index, items) =>
-      items.findIndex((candidate) => candidate.href === item.href) === index,
+export function Logo() {
+  return (
+    <Link className="nw-logo" href="/" aria-label="New Way Out — главная">
+      NWO<sup>®</sup>
+    </Link>
   );
-  const toggle = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLElement>(null);
+}
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-  useEffect(() => {
-    if (!open) return;
-    document.body.dataset.menuOpen = "true";
-    const dismiss = (event: KeyboardEvent) => {
-      if (event.key === "Tab") {
-        const links = [
-          ...(menu.current?.querySelectorAll<HTMLElement>("a[href]") || []),
-        ];
-        const first = toggle.current,
-          last = links[links.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last?.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first?.focus();
-        }
+    const panel = menu.current!;
+    panel.open = false;
+    function closeOutside(event: Event) {
+      if (!panel.contains(event.target as Node)) panel.open = false;
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape" && panel.open) {
+        panel.open = false;
+        panel.querySelector("summary")?.focus();
       }
-      if (event.key === "Escape") {
-        setOpen(false);
-        toggle.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", dismiss);
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("keydown", escape);
     return () => {
-      window.removeEventListener("keydown", dismiss);
-      delete document.body.dataset.menuOpen;
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+      document.removeEventListener("keydown", escape);
     };
-  }, [open]);
+  }, [pathname]);
+  const links = navigation.map(([href, label]) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={pathname === href ? "page" : undefined}
+    >
+      {label}
+    </Link>
+  ));
   return (
     <>
       <a className="skip-link" href="#main-content">
         Перейти к содержимому
       </a>
-      <header className="site-header">
-        <div className="site-container site-nav">
-          <BrandMark />
-          <nav className="site-desktop-nav" aria-label="Основная навигация">
-            {navigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={pathname === item.href ? "page" : undefined}
+      <header className="nw-header">
+        <div className="nw-width nw-bar">
+          <Logo />
+          <nav aria-label="Основная навигация">{links}</nav>
+          <div className="nw-tools">
+            <TelegramCTA placement="header">Telegram</TelegramCTA>
+            <details ref={menu} className="nw-menu">
+              <summary>
+                <UserRound size={20} aria-hidden />
+                <Menu size={22} aria-hidden />
+                <X size={22} aria-hidden />
+                <span className="sr-only">Меню и вход в кабинет</span>
+              </summary>
+              <nav
+                aria-label="Разделы и личный кабинет"
+                onClick={(event) => {
+                  if ((event.target as Element).closest("a"))
+                    menu.current!.open = false;
+                }}
               >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="nav-end">
-            <TelegramCTA placement="header" className="site-nav-cta">
-              Telegram
-            </TelegramCTA>
-            <button
-              ref={toggle}
-              className="site-menu-toggle"
-              aria-label={open ? "Закрыть меню" : "Открыть меню"}
-              aria-expanded={open}
-              aria-controls="site-mobile-menu"
-              onClick={() => setOpen(!open)}
-            >
-              {open ? <X /> : <Menu />}
-            </button>
+                <div>
+                  {links}
+                  <Link href="/free/">Бесплатный курс</Link>
+                </div>
+                <small>Для участников</small>
+                {accounts.map(([href, label]) => (
+                  <Link key={href} href={href}>
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+            </details>
           </div>
         </div>
-        {open && (
-          <nav
-            ref={menu}
-            id="site-mobile-menu"
-            className="site-mobile-nav"
-            aria-label="Меню на телефоне"
-          >
-            {mobileNavigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-                <ArrowUpRight size={17} />
-              </Link>
-            ))}
-          </nav>
-        )}
       </header>
-      {open && (
-        <button
-          type="button"
-          className="site-menu-backdrop"
-          tabIndex={-1}
-          aria-hidden="true"
-          onClick={() => setOpen(false)}
-        />
-      )}
     </>
   );
 }
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="site-container">
-        <div className="footer-top">
-          <BrandMark />
-          <TelegramCTA placement="footer" className="footer-channel">
-            Канал NWO
-          </TelegramCTA>
-          <a
-            className="site-text-link"
-            href={contactHref}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Написать Ярославу <ArrowUpRight size={17} />
-          </a>
-        </div>
-        <p className="footer-conditions">
-          Материалы NWO посвящены навыкам продаж и коммуникации. Учебные примеры
-          не являются обещанием результата. Эффект зависит от продукта, рынка,
-          опыта и практики. Обучение не гарантирует доход, трудоустройство или
-          определённое количество сделок.
-        </p>
-        <div className="site-footer-bottom">
-          <span>© {new Date().getFullYear()} New Way Out</span>
-          <nav aria-label="Все разделы">
+    <footer className="nw-footer">
+      <div className="nw-width">
+        <div className="nw-end">
+          <Logo />
+          <nav aria-label="Разделы в подвале">
             <Link href="/free/">Бесплатный курс</Link>
-            <Link href="/premium/">Black</Link>
             <Link href="/mentorship/">Менторство</Link>
             <Link href="/blog/">Журнал</Link>
+            <a
+              href={siteConfig.telegramContactUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Написать Ярославу
+            </a>
           </nav>
-          <span>Практика продаж</span>
+          <TelegramCTA placement="footer">Канал NWO</TelegramCTA>
+        </div>
+        <p>
+          Материалы NWO посвящены продажам и коммуникации. Результат зависит от
+          продукта, рынка и практики. Обучение не гарантирует доход или
+          трудоустройство.
+        </p>
+        <div className="nw-legal">
+          <span>© {new Date().getFullYear()} New Way Out</span>
+          <Link href="/mentorship/terms/">Условия менторства</Link>
+          <Link href="/mentorship/privacy/">Конфиденциальность</Link>
         </div>
       </div>
     </footer>
-  );
-}
-
-export function CourseFolio({ black = false }: { black?: boolean }) {
-  return (
-    <div className="art-panel">
-      <BrandPlaceholder variant="course" black={black} />
-    </div>
   );
 }

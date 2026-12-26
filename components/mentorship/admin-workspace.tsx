@@ -13,7 +13,6 @@ import {
   CalendarDays,
   Users,
   RefreshCw,
-  ShieldCheck,
   Clock3,
   Video,
   Check,
@@ -241,16 +240,27 @@ export function AdminWorkspace() {
   const preview = (() => {
     const [fh, fm] = from.split(":").map(Number),
       [th, tm] = to.split(":").map(Number);
-    const days = Math.round((Date.parse(slotEndDate) - Date.parse(slotDate)) / 86400000) + 1;
+    const days =
+      Math.round((Date.parse(slotEndDate) - Date.parse(slotDate)) / 86400000) +
+      1;
     const minutes = th * 60 + tm - (fh * 60 + fm) + (overnight ? 1440 : 0);
-    const perDay = Math.max(0, Math.floor((minutes + Number(gap)) / (Number(duration) + Number(gap))));
+    const perDay = Math.max(
+      0,
+      Math.floor((minutes + Number(gap)) / (Number(duration) + Number(gap))),
+    );
     const count = days * perDay;
-    const error = !Number.isFinite(days) || days < 1 ? "Выбери начало и конец периода."
-      : days > 31 ? "За один раз можно открыть до 31 дня."
-      : !Number.isFinite(minutes) || minutes <= 0 || minutes > 960 ? "Выбери окно от 1 минуты до 16 часов. Для полуночи укажи 00:00."
-      : perDay < 1 ? "В это окно не помещается созвон выбранной длительности."
-      : count > 512 ? "Слишком много интервалов. Сократи период или увеличь длительность."
-      : "";
+    const error =
+      !Number.isFinite(days) || days < 1
+        ? "Выбери начало и конец периода."
+        : days > 31
+          ? "За один раз можно открыть до 31 дня."
+          : !Number.isFinite(minutes) || minutes <= 0 || minutes > 960
+            ? "Выбери окно от 1 минуты до 16 часов. Для полуночи укажи 00:00."
+            : perDay < 1
+              ? "В это окно не помещается созвон выбранной длительности."
+              : count > 512
+                ? "Слишком много интервалов. Сократи период или увеличь длительность."
+                : "";
     return { count: error ? 0 : count, days, perDay, error };
   })();
   const previewCount = preview.count;
@@ -291,11 +301,10 @@ export function AdminWorkspace() {
       <WorkspaceShell admin>
         <div className="workspace-login">
           <div className="workspace-login-copy">
-            <ShieldCheck size={28} />
+            <div className="nw-label">Менторство</div>
             <h1>
-              Всё расписание.
-              <br />
-              Под твоим контролем.
+              Панель <br />
+              управления<span>.</span>
             </h1>
             <p>
               Открывай удобное время, выдавай личные коды и смотри, кто
@@ -305,11 +314,7 @@ export function AdminWorkspace() {
           </div>
           <div className="workspace-login-form">
             <h2>Вход для Ярослава</h2>
-            <p>
-              Одноразовый код приходит только на{" "}
-              <strong>yaroslav.paraonov@gmail.com</strong>. Участники не
-              получают доступ к админке.
-            </p>
+            <p>Одноразовый код придёт на почту администратора.</p>
             <WorkspaceErrorNotice>{error}</WorkspaceErrorNotice>
             {!challenge ? (
               <WorkspaceButton busy={busy} onClick={() => void sendOTP()}>
@@ -335,7 +340,7 @@ export function AdminWorkspace() {
                   />
                 </label>
                 <WorkspaceButton type="submit" busy={busy}>
-                  Войти в админку
+                  Войти в панель
                 </WorkspaceButton>
                 <button
                   type="button"
@@ -362,8 +367,12 @@ export function AdminWorkspace() {
       <header className="workspace-title">
         <div>
           <span className="workspace-kicker">Управление менторством</span>
-          <h1>Твоё расписание</h1>
-          <p>Открывай время, а участники сами выберут удобный интервал.</p>
+          <h1>{tab === "schedule" ? "Расписание" : "Участники"}</h1>
+          <p>
+            {tab === "schedule"
+              ? "Открой время для записи или выбери день, чтобы посмотреть встречи."
+              : "Выдавай личные коды и меняй сроки доступа."}
+          </p>
         </div>
         <div className="workspace-actions">
           <button
@@ -377,18 +386,20 @@ export function AdminWorkspace() {
               className={refreshing ? "workspace-spin" : ""}
             />
           </button>
-          <WorkspaceButton onClick={() => open({ type: "slots" })}>
-            <Plus size={18} />
-            Открыть время
-          </WorkspaceButton>
+          {tab === "schedule" && (
+            <WorkspaceButton onClick={() => open({ type: "slots" })}>
+              <Plus size={18} />
+              Открыть время
+            </WorkspaceButton>
+          )}
         </div>
       </header>
       <div className="workspace-admin-overview">
         <span>
-          <strong>{freeSlots.length}</strong> свободных интервалов
+          <strong>{freeSlots.length}</strong> Свободно
         </span>
         <span>
-          <strong>{activeBookings.length}</strong> предстоящих созвонов
+          <strong>{activeBookings.length}</strong> Записано
         </span>
         <span>
           <strong>
@@ -396,7 +407,7 @@ export function AdminWorkspace() {
               (m) => m.active && Date.parse(m.expiresAt) > Date.now(),
             ).length || 0}
           </strong>{" "}
-          участников с доступом
+          С доступом
         </span>
       </div>
       <nav className="workspace-tabs" aria-label="Разделы админки">
@@ -472,7 +483,13 @@ export function AdminWorkspace() {
                       key={day}
                       aria-pressed={currentDate === day}
                       className={currentDate === day ? "is-selected" : ""}
-                      onClick={() => setDate(day)}
+                      onClick={(event) => {
+                        setDate(day);
+                        event.currentTarget.scrollIntoView({
+                          inline: "nearest",
+                          block: "nearest",
+                        });
+                      }}
                     >
                       <span>
                         {new Intl.DateTimeFormat("ru", {
@@ -488,12 +505,11 @@ export function AdminWorkspace() {
                         })}
                       </strong>
                       <small>
+                        Свободно ·{" "}
                         {
-                          upcomingSlots.filter(
-                            (s) => dayKey(s.start) === day && s.open,
-                          ).length
-                        }{" "}
-                        интервалов
+                          freeSlots.filter((s) => dayKey(s.start) === day)
+                            .length
+                        }
                       </small>
                     </button>
                   );
@@ -568,7 +584,7 @@ export function AdminWorkspace() {
                               Перенести
                             </button>
                             <button
-                              className="workspace-text-button"
+                              className="workspace-text-button workspace-danger"
                               onClick={() => open({ type: "cancel", booking })}
                             >
                               Отменить запись
@@ -734,30 +750,31 @@ export function AdminWorkspace() {
               включая последнюю дату. Время по Минску.
             </p>
             <div className="workspace-two-fields">
-            <label>
-              С даты
-              <input
-                type="date"
-                required
-                min={today}
-                value={slotDate}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setSlotDate(value);
-                  if (!slotEndDate || value > slotEndDate) setSlotEndDate(value);
-                }}
-              />
-            </label>
-            <label>
-              По дату включительно
-              <input
-                type="date"
-                required
-                min={slotDate || today}
-                value={slotEndDate}
-                onChange={(e) => setSlotEndDate(e.target.value)}
-              />
-            </label>
+              <label>
+                С даты
+                <input
+                  type="date"
+                  required
+                  min={today}
+                  value={slotDate}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setSlotDate(value);
+                    if (!slotEndDate || value > slotEndDate)
+                      setSlotEndDate(value);
+                  }}
+                />
+              </label>
+              <label>
+                По дату включительно
+                <input
+                  type="date"
+                  required
+                  min={slotDate || today}
+                  value={slotEndDate}
+                  onChange={(e) => setSlotEndDate(e.target.value)}
+                />
+              </label>
             </div>
             <div className="workspace-two-fields">
               <label>
@@ -818,12 +835,19 @@ export function AdminWorkspace() {
               />
             </label>
             <div className="workspace-preview">
-              <strong>{preview.error || `Получится созвонов: ${previewCount}`}</strong>
+              <strong>
+                {preview.error || `Получится созвонов: ${previewCount}`}
+              </strong>
               <span>
-                {from}–{to}{overnight ? " следующего дня" : ""}, по {duration} мин
+                {from}–{to}
+                {overnight ? " следующего дня" : ""}, по {duration} мин
                 {gap !== "0" ? `, перерыв ${gap} мин` : ""}
               </span>
-              {!preview.error && <span>{preview.days} дн. × {preview.perDay} интервалов в день</span>}
+              {!preview.error && (
+                <span>
+                  {preview.days} дн. × {preview.perDay} интервалов в день
+                </span>
+              )}
             </div>
             <WorkspaceErrorNotice>{error}</WorkspaceErrorNotice>
             <WorkspaceButton
@@ -1035,8 +1059,7 @@ export function AdminWorkspace() {
               </label>
             ) : (
               <p className="workspace-muted">
-                Нет свободных интервалов. Сначала открой новое время в
-                расписании.
+                Нет Свободно. Сначала открой новое время в расписании.
               </p>
             )}
             <WorkspaceErrorNotice>{error}</WorkspaceErrorNotice>

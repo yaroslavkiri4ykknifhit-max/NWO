@@ -1,21 +1,18 @@
-import { CourseSchema, pageMetadata } from "@/lib/seo";
-export const metadata = pageMetadata(
-  "NWO Black — обучение переговорам и продажам",
-  "NWO Black за $17: углублённые материалы о переговорах, цене и возражениях. Узнай условия, получи доступ или войди в кабинет ученика.",
-  "/premium/",
-);
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = {
+  ...pageMetadata(
+    "Вход для участников NWO Black",
+    "Личный кабинет для действующих участников курса.",
+    "/premium/",
+  ),
+  robots: { index: false, follow: false },
+};
+
 export default function PremiumLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <>
-      <CourseSchema
-        name="NWO Black"
-        description="Углублённое обучение переговорам: работа с ценой, сомнениями и инструментами закрытия сделок."
-        path="/premium/"
-        price="17"
-      />
-      {children}
-    </>
-  );
+}: {
+  children: React.ReactNode;
+}) {
+  return <>{children}</>;
 }

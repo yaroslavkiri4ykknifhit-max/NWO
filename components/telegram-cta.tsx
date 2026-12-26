@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { siteConfig } from "@/lib/site-config";
 import { trackEvent } from "@/lib/analytics";
@@ -19,7 +18,7 @@ export function TelegramCTA({
   return (
     <a
       href={siteConfig.telegramChannelUrl}
-      className={`telegram-cta ${className}`}
+      className={`nw-button nw-channel ${className}`}
       data-telegram-primary={
         placement === "header" || placement === "sticky" ? undefined : placement
       }
@@ -30,8 +29,16 @@ export function TelegramCTA({
         trackEvent(`telegram_click_${placement}`, { destination: "channel" })
       }
     >
+      <svg
+        aria-hidden="true"
+        width="21"
+        height="21"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <path d="M21.85 3.8c-.26-.21-.7-.19-1.12-.07-1.93.59-14.8 6.03-18.47 7.64-1.29.56-1.3 1.17-.25 1.49l4.86 1.52c.8.24 1.27.14 1.9-.26l9.09-5.91c.46-.3.79-.12.4.24l-7.13 6.57c-.48.45-.46.89.09 1.27l6.49 4.58c.95.6 1.65.37 1.9-.78L22.2 5.06c.08-.6-.05-1-.35-1.26Z" />
+      </svg>
       <span>{children}</span>
-      <ArrowUpRight aria-hidden="true" size={22} />
     </a>
   );
 }

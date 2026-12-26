@@ -1,143 +1,65 @@
 "use client";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Loader2 } from "lucide-react";
-import {
-  CourseFolio,
-  SiteFooter,
-  SiteHeader,
-  contactHref,
-} from "@/components/site-shell";
+import { Loader2 } from "lucide-react";
+import { SiteFooter, SiteHeader } from "@/components/site-shell";
 import { BrandMark } from "@/components/brand";
-import { CinematicMotion } from "@/components/cinematic-motion";
 
 export function ProgramIntro({
-  variant,
   onStart,
-  busy = false,
+  onOverview,
+  resume,
 }: {
-  variant: "free" | "premium";
   onStart: () => void;
-  busy?: boolean;
+  onOverview: () => void;
+  resume: boolean;
 }) {
-  const black = variant === "premium";
   return (
-    <div className="editorial-site">
+    <div className="nw-public">
       <SiteHeader />
-      <CinematicMotion>
-        <main id="main-content">
-          <section className="site-container program-intro">
-            <div className="hero-edition">
-              <Link href="/#formats">Обучение /</Link>
-              <span>{black ? "NWO BLACK" : "ОТКРЫТАЯ БАЗА"}</span>
+      <main id="main-content" className="nw-width">
+        <section className="nw-sub">
+          <div>
+            <div className="nw-label">Без регистрации</div>
+            <h1>
+              Бесплатный
+              <br />
+              курс<span>.</span>
+            </h1>
+            <p>
+              Разберись, как выйти на клиента и предложить то, что ему нужно.
+              Проходи уроки в своём темпе. Прогресс останется в этом браузере.
+            </p>
+            <div className="nw-actions">
+              <button className="nw-button nw-orange" onClick={onStart}>
+                {resume ? "Продолжить курс" : "Начать курс"}
+              </button>
+              <button className="nw-button nw-outline" onClick={onOverview}>
+                Мой прогресс
+              </button>
             </div>
-            <div className="hero-grid">
-              <div className="hero-copy">
-                <span className="site-eyebrow">
-                  {black
-                    ? "Самостоятельно. В своём темпе."
-                    : "Бесплатный курс по продажам"}
-                </span>
-                <h1>
-                  {black ? (
-                    <>
-                      Разговор.
-                      <br />
-                      Ценность.
-                      <br />
-                      <em>Сделка.</em>
-                    </>
-                  ) : (
-                    <>
-                      Первый шаг
-                      <br />к уверенным
-                      <br />
-                      <em>продажам.</em>
-                    </>
-                  )}
-                </h1>
-                <p className="hero-description">
-                  {black
-                    ? "Углублённые материалы о переговорах, работе с ценой и сомнениями клиента."
-                    : "Пойми задачу клиента, подготовь первый контакт и попробуй подход в своём следующем диалоге."}
-                </p>
-                <div className="intro-meta">
-                  <span>{black ? "$17 / доступ" : "$0 / без регистрации"}</span>
-                  <span>Свой темп</span>
-                  <span>Сохранение прогресса</span>
-                </div>
-                <div className="site-actions">
-                  {black ? (
-                    <a
-                      className="site-button"
-                      href={contactHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Получить доступ <ArrowUpRight size={18} />
-                    </a>
-                  ) : (
-                    <button
-                      className="site-button"
-                      onClick={onStart}
-                      disabled={busy}
-                    >
-                      {busy ? "Открываем…" : "Перейти к урокам"}
-                      <ArrowRight size={18} />
-                    </button>
-                  )}
-                  {black && (
-                    <button
-                      id="login"
-                      className="site-button site-button-outline"
-                      onClick={onStart}
-                    >
-                      Уже купил — войти <ArrowRight size={17} />
-                    </button>
-                  )}
-                </div>
-                <p className="site-microcopy">
-                  {black
-                    ? "Оплата через Telegram. Вход по email и инвайт-коду."
-                    : "Без карты и регистрации. Прогресс хранится в этом браузере."}
-                </p>
-              </div>
-              <CourseFolio black={black} />
-            </div>
-          </section>
-          <section className="site-container compact-syllabus" data-reveal>
-            <span className="site-eyebrow">Что разберём</span>
-            <div className="syllabus-list">
-              {(black
-                ? [
-                    ["Переговоры", "Выстраивать диалог от вопроса к решению."],
-                    [
-                      "Цена и ценность",
-                      "Объяснять предложение и работать с сомнениями.",
-                    ],
-                    ["Следующий шаг", "Договариваться о конкретном действии."],
-                  ]
-                : [
-                    [
-                      "Понять клиента",
-                      "Мотивы, ожидания и правильные вопросы.",
-                    ],
-                    ["Начать разговор", "Первый контакт и уверенная подача."],
-                    [
-                      "Предложить решение",
-                      "Ценность, возражения и следующий шаг.",
-                    ],
-                  ]
-              ).map(([title, text], i) => (
-                <article key={title}>
-                  <span>0{i + 1}</span>
-                  <h2>{title}</h2>
-                  <p>{text}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-        </main>
-      </CinematicMotion>
+          </div>
+          <span className="nw-print nw-horn" aria-hidden />
+        </section>
+        <section className="nw-syllabus">
+          <h2>Чему научишься</h2>
+          <ul>
+            <li>
+              <h3>Начинать разговор</h3>
+              <p>Объясни за пару фраз, зачем звонишь и чем можешь помочь.</p>
+            </li>
+            <li>
+              <h3>Задавать вопросы</h3>
+              <p>Узнай, что клиент уже пробовал и что хочет изменить.</p>
+            </li>
+            <li>
+              <h3>Делать предложение</h3>
+              <p>
+                Покажи, как твой продукт решает задачу конкретного человека.
+              </p>
+            </li>
+          </ul>
+        </section>
+      </main>
       <SiteFooter />
     </div>
   );

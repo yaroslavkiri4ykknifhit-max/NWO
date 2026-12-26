@@ -7,7 +7,9 @@ import { LegalDocumentView } from "./legal-document";
 export function MentorshipLegalPage({ kind }: { kind: "offer" | "privacy" }) {
   const [config, setConfig] = useState<MentorshipConfig | null>(null);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    setError("");
     let active = true;
     mentorshipRequest<MentorshipConfig>("mentorship_config")
       .then((data) => {
@@ -19,7 +21,7 @@ export function MentorshipLegalPage({ kind }: { kind: "offer" | "privacy" }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
   const document = config?.documents?.[kind];
   return (
     <div className="checkout-legal-page site-container">
@@ -30,9 +32,25 @@ export function MentorshipLegalPage({ kind }: { kind: "offer" | "privacy" }) {
       {document ? (
         <LegalDocumentView document={document} />
       ) : (
-        <p role="status">
-          {error || config?.message || "Загружаем актуальные условия…"}
-        </p>
+        <div className="checkout-notice" role="status">
+          {error ||
+            config?.message ||
+            (config
+              ? "Документ пока недоступен."
+              : "Загружаем актуальные условия…")}
+          {(error || config) && (
+            <button
+              type="button"
+              className="checkout-secondary"
+              onClick={() => {
+                setConfig(null);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              Загрузить повторно
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

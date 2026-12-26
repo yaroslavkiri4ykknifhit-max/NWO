@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X, Loader2, LogOut } from "lucide-react";
-import { BrandMark } from "@/components/brand";
+import { Logo } from "@/components/site-shell";
 import { MENTORSHIP_CONTACT_URL } from "@/lib/mentorship";
 export function WorkspaceShell({
   children,
@@ -15,10 +15,13 @@ export function WorkspaceShell({
 }) {
   return (
     <div className="editorial-site workspace-site">
+      <a className="skip-link" href="#main-content">
+        К содержимому
+      </a>
       <header className="workspace-header">
-        <BrandMark />
+        <Logo />
         <div className="workspace-header-end">
-          <span>{admin ? "Админка менторства" : "Личный кабинет"}</span>
+          <span>{admin ? "Управление" : "Личный кабинет"}</span>
           {onLogout && (
             <button
               className="workspace-icon"
@@ -34,7 +37,7 @@ export function WorkspaceShell({
         {children}
       </main>
       <footer className="workspace-footer">
-        <span>NWO · личная работа</span>
+        <span>NWO · Менторство</span>
         <a
           href={MENTORSHIP_CONTACT_URL}
           target="_blank"
@@ -43,7 +46,7 @@ export function WorkspaceShell({
           Связаться с Ярославом
         </a>
         <Link href={admin ? "/mentorship/cabinet/" : "/mentorship/admin/"}>
-          {admin ? "Кабинет участника" : "Вход для Ярослава"}
+          {admin ? "Кабинет участника" : "Вход для администратора"}
         </Link>
       </footer>
     </div>
@@ -108,6 +111,7 @@ export function WorkspaceButton({
   return (
     <button
       {...rest}
+      aria-busy={busy || undefined}
       disabled={disabled || busy}
       className={`workspace-button ${rest.className || ""}`}
     >

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
-  ArrowRight,
+  ChevronDown,
   Check,
   Copy,
   FileUp,
@@ -56,7 +56,7 @@ function ContactLink({
       target="_blank"
       rel="noopener noreferrer"
     >
-      {children} ↗
+      {children}
     </a>
   );
 }
@@ -102,6 +102,11 @@ export function MentorshipCheckout() {
   const [expired, setExpired] = useState(false);
   const [legalOpen, setLegalOpen] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const [contacts, setContacts] = useState({
+    name: "",
+    email: "",
+    telegram: "",
+  });
   const requestId = useRef("");
   const nextHeading = useRef<HTMLHeadingElement>(null);
 
@@ -187,6 +192,7 @@ export function MentorshipCheckout() {
         adult: data.get("adult") === "on",
       });
       setOrder(result.order);
+      setContacts({ name: "", email: "", telegram: "" });
       saveOrder(result.order);
       requestAnimationFrame(() => nextHeading.current?.focus());
     } catch (reason) {
@@ -291,18 +297,25 @@ export function MentorshipCheckout() {
       </Link>
       <div className="checkout-heading">
         <div>
-          <span className="site-eyebrow">Личная работа / 30 дней</span>
+          <span className="nw-label">Менторство NWO</span>
           <h1>
-            Следующий шаг —<br />
-            <em>вместе.</em>
+            {submittedReceipt
+              ? "Проверка чека"
+              : order
+                ? "Оплата менторства"
+                : "Оформление менторства"}
+            <span>.</span>
           </h1>
           <p>
-            Оформи заявку, получи реквизиты и прикрепи чек. Ярослав проверит
-            оплату и согласует с тобой старт.
+            {submittedReceipt
+              ? "Сохрани номер заявки, чтобы уточнить статус у Ярослава."
+              : order
+                ? "Сверь сумму и реквизиты, затем прикрепи чек ниже."
+                : "Оставь контакты и выбери способ оплаты. Реквизиты появятся после отправки заявки."}
           </p>
         </div>
         <div className="checkout-price">
-          <span>Менторство NWO</span>
+          <span>Стоимость</span>
           <strong>${MENTORSHIP_PRICE_USD}</strong>
           <span>за все 30 дней</span>
         </div>
@@ -348,7 +361,7 @@ export function MentorshipCheckout() {
               </div>
             ) : (
               <form onSubmit={submitApplication} className="checkout-form">
-                <h2>Знакомимся</h2>
+                <h2>Твои контакты</h2>
                 <p className="checkout-muted">
                   Контакты нужны для связи по заявке и началу работы.
                 </p>
@@ -357,6 +370,10 @@ export function MentorshipCheckout() {
                     Имя
                     <input
                       name="name"
+                      value={contacts.name}
+                      onChange={(event) =>
+                        setContacts({ ...contacts, name: event.target.value })
+                      }
                       autoComplete="name"
                       required
                       minLength={2}
@@ -368,6 +385,10 @@ export function MentorshipCheckout() {
                     Email
                     <input
                       name="email"
+                      value={contacts.email}
+                      onChange={(event) =>
+                        setContacts({ ...contacts, email: event.target.value })
+                      }
                       type="email"
                       autoComplete="email"
                       required
@@ -379,6 +400,13 @@ export function MentorshipCheckout() {
                     Telegram
                     <input
                       name="telegram"
+                      value={contacts.telegram}
+                      onChange={(event) =>
+                        setContacts({
+                          ...contacts,
+                          telegram: event.target.value,
+                        })
+                      }
                       autoComplete="off"
                       autoCapitalize="none"
                       spellCheck={false}
@@ -424,10 +452,16 @@ export function MentorshipCheckout() {
                   </label>
                 </div>
                 <fieldset className="checkout-methods">
-                  <legend>Как удобнее оплатить?</legend>
+                  <legend>Способ оплаты</legend>
+                  {!country && (
+                    <p className="checkout-muted">
+                      Сначала выбери страну оплаты.
+                    </p>
+                  )}
                   {methods
                     .filter(
                       (item) =>
+                        country &&
                         (item.value !== "erip" || country === "BY") &&
                         (item.value !== "mir" || country === "RU") &&
                         (item.value !== "usdt" ||
@@ -473,27 +507,36 @@ export function MentorshipCheckout() {
                     </small>
                   </label>
                 )}
-                <div className="checkout-total">
+                <div className="checkout-total" aria-live="polite">
                   <span>
-                    {method === "mir" ? "Стоимость менторства" : "К оплате"}
+                    {!country || method === "mir"
+                      ? "Стоимость менторства"
+                      : "К оплате"}
                   </span>
-                  <strong>{amount}</strong>
+                  <strong>
+                    {country || order ? amount : `$${MENTORSHIP_PRICE_USD}`}
+                  </strong>
                 </div>
                 <p className="checkout-muted">
-                  {method === "usdt"
-                    ? "Комиссия отправляющей платформы — отдельно. К зачислению: 70 USDT."
-                    : method === "mir"
-                      ? "Сумму в RUB и реквизиты согласуешь с Ярославом в Telegram после заявки."
-                      : price?.rate
-                        ? `$70 × ${price.rate} BYN · курс НБРБ от ${price.rateDate}. Сумма фиксируется в заявке на 48 часов.`
-                        : "Сумма будет указана в заявке."}
+                  {!country
+                    ? "После выбора страны здесь появятся условия оплаты."
+                    : method === "usdt"
+                      ? "Комиссия отправляющей платформы — отдельно. К зачислению: 70 USDT."
+                      : method === "mir"
+                        ? "Сумму в RUB и реквизиты согласуешь с Ярославом в Telegram после заявки."
+                        : price?.rate
+                          ? `$70 × ${price.rate} BYN · курс НБРБ от ${price.rateDate}. Сумма фиксируется в заявке на 48 часов.`
+                          : "Сумма будет указана в заявке."}
                 </p>
                 <details
                   className="checkout-terms"
                   open={legalOpen}
                   onToggle={(event) => setLegalOpen(event.currentTarget.open)}
                 >
-                  <summary>Условия менторства и возврата</summary>
+                  <summary>
+                    Условия менторства и возврата{" "}
+                    <ChevronDown size={18} aria-hidden />
+                  </summary>
                   {config.documents && (
                     <LegalDocumentView document={config.documents.offer} />
                   )}
@@ -557,10 +600,7 @@ export function MentorshipCheckout() {
                       заявку…
                     </>
                   ) : (
-                    <>
-                      Создать заявку и получить реквизиты{" "}
-                      <ArrowRight size={18} />
-                    </>
+                    <>Создать заявку и получить реквизиты</>
                   )}
                 </button>
                 <p className="checkout-muted">
@@ -582,13 +622,13 @@ export function MentorshipCheckout() {
             )
           ) : (
             <div className="checkout-payment">
-              <span className="site-eyebrow">Заявка зарегистрирована</span>
+              <span className="nw-label">Заявка зарегистрирована</span>
               <h2 ref={nextHeading} tabIndex={-1}>
                 {order.status === "receipt_received"
                   ? "Чек отправлен Ярославу"
                   : order.status === "receipt_pending"
                     ? "Чек сохранён"
-                    : "Теперь — оплата"}
+                    : "Реквизиты для оплаты"}
               </h2>
               <p className="checkout-order-number">
                 Номер заявки <strong>{order.id}</strong>
@@ -645,7 +685,11 @@ export function MentorshipCheckout() {
                             ? "Стоимость менторства"
                             : "К оплате"}
                         </span>
-                        <strong>{amount}</strong>
+                        <strong>
+                          {country || order
+                            ? amount
+                            : `$${MENTORSHIP_PRICE_USD}`}
+                        </strong>
                       </div>
                       <p className="checkout-muted">
                         Заявка действует до {dateTime(order.expiresAt)} (Минск).
@@ -801,9 +845,7 @@ export function MentorshipCheckout() {
                               Сохраняем и отправляем…
                             </>
                           ) : (
-                            <>
-                              Отправить чек на проверку <ArrowRight size={18} />
-                            </>
+                            <>Отправить чек на проверку</>
                           )}
                         </button>
                         <p className="checkout-muted">
@@ -833,12 +875,8 @@ export function MentorshipCheckout() {
           )}
         </div>
         <aside className="checkout-summary">
-          <span className="site-eyebrow">Что внутри</span>
-          <h2>
-            30 дней.
-            <br />
-            Твои задачи.
-          </h2>
+          <span aria-hidden className="nw-print nw-shake" />
+          <h2>Что входит в стоимость</h2>
           <ul>
             <li>Индивидуальные созвоны</li>
             <li>Разбор реальных переговоров</li>

@@ -15,6 +15,7 @@ import {
 } from "@/lib/sheets-api";
 
 export default function FreeCoursePage() {
+  const [resume, setResume] = useState(false);
   const [started, setStarted] = useState(false);
   const [progressError, setProgressError] = useState("");
   const [courseData, setCourseData] = useState<CourseData | null>(null);
@@ -78,8 +79,33 @@ export default function FreeCoursePage() {
     return () => window.removeEventListener("hashchange", openFirstLesson);
   }, [courseData]);
 
+  const nextModule =
+    courseData?.modules.find((module) =>
+      module.lessons.some((lesson) => !completedLessons.includes(lesson.id)),
+    ) ?? courseData?.modules.find((module) => module.lessons.length);
+  const nextLesson =
+    nextModule?.lessons.find(
+      (lesson) => !completedLessons.includes(lesson.id),
+    ) ?? nextModule?.lessons[0];
+
+  useEffect(() => {
+    if (!resume || !nextModule || !nextLesson) return;
+    setCurrentModuleId(nextModule.id);
+    setCurrentLessonId(nextLesson.id);
+    setResume(false);
+  }, [resume, nextModule, nextLesson]);
+
   if (!started)
-    return <ProgramIntro variant="free" onStart={() => setStarted(true)} />;
+    return (
+      <ProgramIntro
+        resume={completedLessons.length > 0}
+        onStart={() => {
+          setResume(true);
+          setStarted(true);
+        }}
+        onOverview={() => setStarted(true)}
+      />
+    );
 
   if (loading) {
     return <CourseLoading />;
@@ -183,17 +209,6 @@ export default function FreeCoursePage() {
     if (nextModule) handleSelectLesson(nextModule.id, nextLesson.id);
   };
 
-  const handleStartLearning = () => {
-    const nextLesson =
-      allLessons.find((lesson) => !completedLessons.includes(lesson.id)) ||
-      allLessons[0];
-    const nextModule = courseData.modules.find((module) =>
-      module.lessons.some((lesson) => lesson.id === nextLesson?.id),
-    );
-    if (nextModule && nextLesson)
-      handleSelectLesson(nextModule.id, nextLesson.id);
-  };
-
   return (
     <div className="learning-shell flex flex-col overflow-hidden">
       <CourseHeader
@@ -209,7 +224,7 @@ export default function FreeCoursePage() {
         }}
       />
       {progressError && (
-        <p role="status" className="px-4 py-2 text-sm bg-amber-950">
+        <p role="status" className="px-4 py-2 text-sm text-white bg-amber-950">
           {progressError}
         </p>
       )}
@@ -242,8 +257,7 @@ export default function FreeCoursePage() {
                 completedLessons.includes(lesson.id),
               ).length
             }
-            onStartLearning={handleStartLearning}
-            premiumHref="/premium/"
+            onStartLearning={() => setResume(true)}
           />
         )}
       </div>
