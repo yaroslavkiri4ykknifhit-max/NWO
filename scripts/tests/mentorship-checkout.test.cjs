@@ -13,8 +13,8 @@ test("banking details only after saved application; server price ignores submitt
     ...e.application,
     price: { usd: 1, byn: 1 },
   });
-  assert.equal(result.order.price.usd, 70);
-  assert.equal(result.order.price.byn, 218.64);
+  assert.equal(result.order.price.usd, 170);
+  assert.equal(result.order.price.byn, 530.98);
   assert.equal(e.sheets.Orders.rows.length, 2);
   assert.equal(result.order.instructions.account, "123");
   assert.equal(result.order.status, "awaiting_payment");
@@ -157,4 +157,25 @@ test("crypto network and country restrictions cannot be bypassed from client", (
   }).order;
   assert.equal(o.instructions.address, "test-wallet");
   assert.equal(o.network, "ton");
+});
+
+test("new quotes and terms use $170, saved orders keep their agreed price", () => {
+  const e = environment();
+  assert.equal(e.config.price.usd, 170);
+  const terms = JSON.stringify(e.config.documents.offer);
+  assert.match(terms, /170 долларов США/);
+  assert.match(terms, /170 USDT/);
+  e.context.MENTORSHIP_USD = 70;
+  const previous = e.context.mcConfig();
+  const oldOrder = e.context.mcCreate({
+    ...e.application, quote: previous.quote, country: "OTHER",
+    method: "usdt", network: "ton",
+  }).order;
+  e.context.MENTORSHIP_USD = 170;
+  assert.throws(() => e.context.mcQuote(previous.quote));
+  const saved = e.context.mcFind(oldOrder.id).order;
+  assert.equal(saved.price.usd, 70);
+  assert.match(e.context.mcMailBody(saved), /\$70, 30 дней/);
+  assert.match(e.context.mcMailBody(saved), /Сумма: 70 USDT/);
+  assert.match(JSON.stringify(saved.documents.offer), /эквивалент 70 долларов/);
 });

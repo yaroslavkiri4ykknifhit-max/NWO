@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { mentorshipRequest, type MentorshipConfig } from "@/lib/mentorship";
+import { currentMentorshipConfig, mentorshipRequest, type MentorshipConfig } from "@/lib/mentorship";
 import { LegalDocumentView } from "./legal-document";
 
 export function MentorshipLegalPage({ kind }: { kind: "offer" | "privacy" }) {
@@ -13,7 +13,7 @@ export function MentorshipLegalPage({ kind }: { kind: "offer" | "privacy" }) {
     let active = true;
     mentorshipRequest<MentorshipConfig>("mentorship_config")
       .then((data) => {
-        if (active) setConfig(data);
+        if (active) setConfig(kind === "offer" ? currentMentorshipConfig(data) : data);
       })
       .catch((reason) => {
         if (active) setError(reason.message);
@@ -21,7 +21,7 @@ export function MentorshipLegalPage({ kind }: { kind: "offer" | "privacy" }) {
     return () => {
       active = false;
     };
-  }, [attempt]);
+  }, [attempt, kind]);
   const document = config?.documents?.[kind];
   return (
     <div className="checkout-legal-page site-container">

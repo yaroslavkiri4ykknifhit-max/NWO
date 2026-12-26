@@ -2,7 +2,7 @@
 export const MENTORSHIP_API_URL =
   "https://script.google.com/macros/s/AKfycbyuPj4kshzjS5L8SnmcZxSYdzrlZHoWyRtHk0Z9ZilFfGq2zKgq1T3y5CHjYd8FjqhwAQ/exec";
 export const MENTORSHIP_CONTACT_URL = "https://t.me/yaroslavkirichyk";
-export const MENTORSHIP_PRICE_USD = 70;
+export const MENTORSHIP_PRICE_USD = 170;
 export const MENTORSHIP_DAYS = 30;
 export const MENTORSHIP_MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
 
@@ -48,6 +48,16 @@ export type MentorshipOrder = {
   };
   documents: NonNullable<MentorshipConfig["documents"]>;
 };
+
+// A separately deployed checkout can still issue quotes for the previous tariff.
+export function currentMentorshipConfig(data: MentorshipConfig): MentorshipConfig {
+  if (!data.available || data.price?.usd === MENTORSHIP_PRICE_USD) return data;
+  return {
+    valid: true,
+    available: false,
+    message: "Обновляем стоимость менторства. Попробуй позже или напиши Ярославу в Telegram.",
+  };
+}
 
 export function formatBYN(value: number) {
   return new Intl.NumberFormat("ru-BY", {

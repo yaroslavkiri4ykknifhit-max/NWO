@@ -13,6 +13,7 @@ import {
 import {
   MENTORSHIP_CONTACT_URL,
   MENTORSHIP_PRICE_USD,
+  currentMentorshipConfig,
   formatBYN,
   mentorshipRequest,
   validateReceipt,
@@ -37,7 +38,7 @@ const methods: { value: PaymentMethod; title: string; text: string }[] = [
     title: "Перевод на карту",
     text: "В BYN · проверь условия своего банка",
   },
-  { value: "usdt", title: "USDT", text: "70 USDT · выбери сеть" },
+  { value: "usdt", title: "USDT", text: `${MENTORSHIP_PRICE_USD} USDT · выбери сеть` },
   {
     value: "mir",
     title: "Карта «Мир»",
@@ -116,7 +117,7 @@ export function MentorshipCheckout() {
     try {
       const data =
         await mentorshipRequest<MentorshipConfig>("mentorship_config");
-      setConfig(data);
+      setConfig(currentMentorshipConfig(data));
       let stored: { id?: string; token?: string } = {};
       try {
         stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "{}");
@@ -280,15 +281,16 @@ export function MentorshipCheckout() {
   }
   const submittedReceipt = order && order.status !== "awaiting_payment";
   const price = order?.price || config?.price;
+  const usd = order?.price.usd ?? MENTORSHIP_PRICE_USD;
   const currentMethod = order?.method || method;
   const amount =
     currentMethod === "usdt"
-      ? "70 USDT"
+      ? `${usd} USDT`
       : currentMethod === "mir"
-        ? "$70"
+        ? `$${usd}`
         : price
           ? formatBYN(price.byn)
-          : "$70";
+          : `$${usd}`;
 
   return (
     <section className="site-container checkout-page">
@@ -316,7 +318,7 @@ export function MentorshipCheckout() {
         </div>
         <div className="checkout-price">
           <span>Стоимость</span>
-          <strong>${MENTORSHIP_PRICE_USD}</strong>
+          <strong>${usd}</strong>
           <span>за все 30 дней</span>
         </div>
       </div>
@@ -349,7 +351,7 @@ export function MentorshipCheckout() {
                 <p>
                   {error ||
                     config?.message ||
-                    "Онлайн-оформление временно недоступно. Напиши Ярославу, чтобы купить менторство за $70."}
+                    "Онлайн-оформление временно недоступно. Напиши Ярославу в Telegram."}
                 </p>
                 <ContactLink />
                 <button
@@ -521,11 +523,11 @@ export function MentorshipCheckout() {
                   {!country
                     ? "После выбора страны здесь появятся условия оплаты."
                     : method === "usdt"
-                      ? "Комиссия отправляющей платформы — отдельно. К зачислению: 70 USDT."
+                      ? `Комиссия отправляющей платформы оплачивается отдельно. К зачислению — ${usd} USDT.`
                       : method === "mir"
                         ? "Сумму в RUB и реквизиты согласуешь с Ярославом в Telegram после заявки."
                         : price?.rate
-                          ? `$70 × ${price.rate} BYN · курс НБРБ от ${price.rateDate}. Сумма фиксируется в заявке на 48 часов.`
+                          ? `$${usd} × ${price.rate} BYN · курс НБРБ от ${price.rateDate}. Сумма фиксируется в заявке на 48 часов.`
                           : "Сумма будет указана в заявке."}
                 </p>
                 <details
@@ -685,11 +687,7 @@ export function MentorshipCheckout() {
                             ? "Стоимость менторства"
                             : "К оплате"}
                         </span>
-                        <strong>
-                          {country || order
-                            ? amount
-                            : `$${MENTORSHIP_PRICE_USD}`}
-                        </strong>
+                        <strong>{amount}</strong>
                       </div>
                       <p className="checkout-muted">
                         Заявка действует до {dateTime(order.expiresAt)} (Минск).
@@ -762,7 +760,7 @@ export function MentorshipCheckout() {
                               <strong>
                                 {networkNames[order.network || ""]}
                               </strong>
-                              . К зачислению — 70 USDT, комиссия сети отдельно.
+                              . К зачислению — {usd} USDT, комиссия сети отдельно.
                             </p>
                             <span className="checkout-muted">
                               Адрес получателя

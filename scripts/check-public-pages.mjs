@@ -26,10 +26,16 @@ const routes = [
 ];
 for (const path of routes) {
   const html = read(path + "index.html");
-  assert.ok(!/\$17|Получить доступ|Купить (?:NWO )?Black|Программа Black/i.test(html), path);
+  assert.ok(!/\$17(?!\d)|Получить доступ|Купить (?:NWO )?Black|Программа Black/i.test(html), path);
   if (!["premium/", "loader-demo/"].includes(path)) {
     assert.ok(html.includes('id="main-content"'), `Missing main landmark at /${path}`);
   }
+}
+for (const path of ["", "mentorship/", "mentorship/buy/"]) {
+  const html = read(path + "index.html").replaceAll("<!-- -->", "");
+  assert.ok(html.includes("$170"), path);
+  assert.ok(!/\$70(?!\d)/.test(html), path);
+  if (path) assert.ok(html.includes('"price":"170"'), path);
 }
 const login = read("premium/index.html");
 assert.match(login, /noindex/);
